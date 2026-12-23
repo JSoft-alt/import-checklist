@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173856">
+<title>32×40HQ 钢结构仓库进口工作台（青岛 → 纽约 / OEC Group）</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#173856;--ink:#172e42;--muted:#526779;--line:#dce3e8}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+button,input,textarea{font:inherit}button,summary,label.check{cursor:pointer}button{color:inherit}
+:focus-visible{outline:3px solid #1681b1;outline-offset:2px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:2;background:white;box-shadow:0 2px 10px #17385612;padding-top:env(safe-area-inset-top)}
+h1{font-size:clamp(20px,4vw,29px);line-height:1.3;margin:0;padding-top:14px}
+h1 small{display:block;color:var(--muted);font-size:14px;font-weight:500;margin:4px 0 9px}
+.stats,h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stats{font-size:14px}.stats b{color:var(--navy);font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:7px;border:0;appearance:none;-webkit-appearance:none;border-radius:8px;overflow:hidden;background:#e6edf2}
+progress::-webkit-progress-bar{background:#e6edf2}progress::-webkit-progress-value{background:#237798}progress::-moz-progress-bar{background:#237798}
+nav{display:flex;gap:7px;overflow-x:auto;padding:9px 2px;scrollbar-width:thin}
+button{border:1px solid var(--line);background:white;border-radius:10px;min-height:44px;padding:7px 13px;font-weight:600}
+nav button{flex:none;border-radius:24px;font-size:14px}nav span{font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+button[aria-pressed=true],.primary{background:var(--navy);color:white;border-color:var(--navy)}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+h2{font-size:18px;margin:22px 0 8px}h2 small{font-size:13px;color:var(--muted);font-weight:500}
+article{display:flex;align-items:flex-start;gap:3px;margin:7px 0;background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:4px 9px 4px 3px;box-shadow:0 2px 5px #17385608}
+.check{width:45px;min-height:46px;display:grid;place-items:center;flex:none}
+.check input{width:23px;height:23px;accent-color:var(--navy);cursor:pointer}
+details{min-width:0;flex:1}summary{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:46px;padding:6px 4px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"";height:7px;width:7px;flex:none;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px}
+details[open] summary::after{transform:rotate(225deg)}.done summary span{text-decoration:line-through;color:var(--muted)}
+.body{border-top:1px solid var(--line);padding:10px 4px;color:#374f62;overflow-wrap:anywhere}
+p{margin:0 0 8px}.body a{display:inline-block;margin:0 12px 8px 0;color:#115d86}
+.body label{display:block;font-size:14px;font-weight:600}
+textarea{display:block;width:100%;border:1px solid #bac8d2;border-radius:8px;background:#fff;color:var(--ink);padding:9px;resize:vertical}
+footer{position:fixed;z-index:3;bottom:0;left:0;width:100%;background:white;border-top:1px solid var(--line);padding:7px 0 calc(8px + env(safe-area-inset-bottom))}
+.actions{display:flex;gap:8px}.primary{flex:1}#status{font-size:12px;color:var(--muted);margin:0 0 5px}
+#manual{position:fixed;z-index:5;inset:0;background:#152e4288;display:grid;place-items:center;padding:16px}
+#manual[hidden],[hidden]{display:none!important}.sheet{background:white;border-radius:14px;padding:16px;width:min(100%,520px)}
+.sheet textarea{height:35vh;margin:10px 0}html{scroll-padding:190px 0 110px}
+</style>
+<header><div class="wrap">
+<h1>32×40HQ 钢结构仓库进口工作台<small>（青岛 → 纽约 / OEC Group）</small></h1>
+<div class="stats" aria-live="polite"><span id="count"></span><b id="pct"></b></div>
+<progress id="bar" aria-label="总体完成进度" value="0" max="18"></progress>
+<nav id="filters" aria-label="筛选分类"></nav>
+</div></header>
+<main id="list" class="wrap" aria-label="进口操作清单"></main>
+<footer><div class="wrap"><p id="status" role="status">进度保存在本机浏览器，复制汇报可发给同事。</p>
+<div class="actions"><button id="copy" class="primary">复制进度汇报</button><button id="reset">重置全部</button></div></div></footer>
+<div id="manual" hidden role="dialog" aria-modal="true" aria-labelledby="manualTitle"><div class="sheet">
+<strong id="manualTitle">长按下方汇报，选择全选并复制</strong><textarea readonly id="output" aria-label="完整进度汇报"></textarea><button id="closeSheet">关闭</button></div></div>
+<script>
+"use strict";
+const groups = ["报价与FOB","主體与Bond","税则与预裁定","单票与提柜","查验与合规"];
+const tasks = [
+  ["quote",0,"明确 All-in 报价结构","请欧华分列青岛本地费（THC、DOC、封条）、海运费、航线附加费（GRI、PSS）和纽约或新泽西目的港本地费。注明币种、每柜或每票、适用船期、航线、码头、有效期及排除项。按 32 柜核算总额，按每柜及每票同口径比较各家报价；工厂至青岛港拖车和中国出口报关单列排除。"],
+  ["fees",0,"防范低报与隐形收费","逐项核对青岛码头操作费、纽约 DTHC、DDC、换单费、底盘车费（Chassis）和清关代理费。请欧华书面标明已含、另收或按实结算，并核对是否重复计费。"],
+  ["fob",0,"明确 FOB 青岛港责任分界","在合同中约定卖方负责 32 柜装柜、加固、拖车集港、中国出口报关及按 FOB 交货上船。买方安排海运、货运保险、美国清关及目的港拖车。核对起运港费用的实际付款方，避免重复支付。"],
+  ["ior",1,"核对进口商主体与 EIN","以年度 Continuous Bond 上的公司法定名称及进口商编号为基准，逐份核对报关资料、商业发票（CI）、装箱单（PL）与 ISF 中对应的进口商字段。区分买方、收货人及其他申报角色，留存核对记录。"],
+  ["poa",1,"杜绝借名清关，核验 POA","本票使用本公司的真实进口商身份。核对有效 POA（报关委托书）的签署人、受托报关行及授权范围，留存签署件。"],
+  ["bond",1,"核验年度 Continuous Bond 额度","请欧华报关行与担保方书面完成额度充足性评估（Sufficiency Check），核对有效期、ISF 担保范围及预计税费敞口。需要增额或替代担保时记录生效时间；勿把 Bond 类型当作查验率依据。"],
+  ["hts",2,"核实 HTS 9406.90 候选归类与税负","提交整栋仓库设计、完整性及进口形态，由报关行核定 10 位 HTS，核查 9406.90、其他适用子目与第 73 章零件的边界。按原产地、进口日期及有效措施列明基础税、附加税及 AD/CVD 依据。原估算约 52.9% 和无双反的假设均待书面核实。",[["USITC 税则","https://hts.usitc.gov/search?query=9406"],["CBP 历史裁定","https://rulings.cbp.gov/"]]],
+  ["ruling",2,"提前提交 CBP 预裁定（Binding Ruling）","装船前请欧华合规团队整理结构图、逐项 BOM、合同、装箱单及实拍照片，核对事实后通过 eRulings 递交。登记受理号、补件与正式裁定；按约 30 天做内部排期时应预留延误。",[["CBP eRulings","https://erulings.cbp.gov/"]]],
+  ["scope",2,"核查商务部 AD/CVD 范围裁定","以原产地、产品描述、书面税令范围及排除条款核查反倾销和反补贴。请合规团队记录案号及适用依据，范围不明时评估向美国商务部申请 Scope Ruling，并调整船期。CBP 税号预裁定不能代替商务部范围判断。",[["商务部 ACCESS","https://access.trade.gov/"],["范围裁定规则","https://www.ecfr.gov/current/title-19/section-351.225"]]],
+  ["booking",3,"锁定 32×40HQ 单票整批舱位","取得船公司书面订舱确认，列明 32 柜、同船同航次、同一份主提单（Single MBL）、卸货码头和不分批不甩柜的约定。经转运时同步核对续程船与舱位。"],
+  ["split",3,"确认分批应急预案（19 CFR § 141.58）","先记录分批原因。因实体尺寸或性质无法单船承运时，请报关行核对 § 141.58 的整体验单、同港及到港期限等条件；适用时须不迟于首船到达前 5 个工作日申请并跟进批复。承运人自行拆票另核 § 141.57。仅舱位不足不能直接套用 § 141.58。",[["§ 141.58 拆散实体","https://www.ecfr.gov/current/title-19/section-141.58"],["§ 141.57 承运人分批","https://www.ecfr.gov/current/title-19/section-141.57"]]],
+  ["pickup",3,"谈妥纽约港免费期与提柜运力","订舱前争取至少 14 天 Combined Free Time，书面确认码头与船公司各自认可的免费期、起算日、周末算法及还柜地点。联系多家拖车行锁定底盘与时段，按柜预约提柜和还空。"],
+  ["isf",4,"核准 ISF（10+2）与 AMS 申报","以装船前 48 小时交齐资料为内部目标。通常前八项 ISF 数据须在外国港装船前至少 24 小时申报；装柜地点和拼装人尽早提供并遵守相应期限。核对制造商、收发货人、原产地、6 位 HTS 和提单号，分别向申报方及承运人取得 ISF、AMS 确认。",[["ISF 时限","https://www.ecfr.gov/current/title-19/section-149.2"]]],
+  ["docs",4,"统一品名与逐柜单证","核对 CI、PL、B/L、ISF 各自适用的柜号、封号、件数、重量和体积。确为整套未组装仓库时使用 Prefabricated Steel Warehouse Building (Unassembled, Complete Set)，随附逐柜零件明细；实际零配件按实描述，避免仅写 Steel Parts。"],
+  ["mtc",4,"备齐钢厂材质证明（MTC）","收集 Mill Test Certificate、炉号、熔炼及浇铸地记录，与 BOM、构件批次和柜号对应交给报关行，供核查 232 措施、原产地或 AD/CVD。"],
+  ["wood",4,"核验木质包装（ISPM-15）","逐一检查受管制实木托盘、木箱及垫木，确认合规处理和清晰可读的 IPPC 标识，拍照留档。核对处理代码，例如 HT 热处理或 MB 熏蒸，发现漏标木料应在装柜前处理。",[["USDA 木质包装要求","https://www.aphis.usda.gov/plant-imports/wood-packaging-material"]]],
+  ["weight",4,"装柜留痕与单柜限重","逐柜核对箱体额定总重、货重、核实总重（VGM），请目的港车队确认路线轴重及三轴车架需求。保存空柜、半柜、满柜、加固和 ISO 17712 高安全封条照片，把逐柜装箱明细贴在柜门内侧。"],
+  ["insurance",4,"确认付款放单节点与货运保险","与欧华书面确认款到放单、到港前付款期限、收款账户及放单方式。在装船前由买方办妥约定的海运一切险，核对 32 柜保额、保险期间、免赔额与除外责任，留存保单。"]
+];
+const $ = id => document.getElementById(id);
+const key = "oec.qingdao.ny.32hq.v1";
+const hint = $("status").textContent;
+let current = -1, state = {}, storageOK = true;
+function readState(){
+  const data = JSON.parse(localStorage.getItem(key) || "{}");
+  const clean = {};
+  for(const [id] of tasks){
+    const row = data && data[id];
+    clean[id] = {done:row?.done === true,note:typeof row?.note === "string" ? row.note : ""};
+  }
+  return clean;
+}
+try{state = readState()}catch{storageOK = false}
+for(const [id] of tasks) state[id] ||= {done:false,note:""};
+function message(text = hint){
+  $("status").textContent = text + (storageOK ? "" : " 本机存储异常，请复制汇报备份。");
+}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state));storageOK = true}catch{storageOK = false}
+  message();
+}
+const tabs = [], sections = [], counters = [], controls = {};
+function element(tag,parent,text){
+  const node = document.createElement(tag);
+  if(text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+function update(){
+  const counts = groups.map(() => 0);
+  for(const [id,g] of tasks){
+    const row = state[id], view = controls[id];
+    counts[g] += Number(row.done);
+    view.box.checked = row.done;
+    view.card.classList.toggle("done",row.done);
+    if(view.note.value !== row.note) view.note.value = row.note;
+  }
+  const total = counts.reduce((a,b) => a+b,0);
+  $("count").textContent = "已完成 " + total + " / " + tasks.length + " 项";
+  $("pct").textContent = Math.round(total*100/tasks.length) + "%";
+  $("bar").value = total;
+  tabs.forEach(({btn,badge},i) => {
+    const g = i-1, size = g<0 ? tasks.length : tasks.filter(t => t[1]===g).length;
+    badge.textContent = (g<0 ? total : counts[g]) + "/" + size;
+    btn.setAttribute("aria-pressed",String(g===current));
+    if(g>=0){
+      counters[g].textContent = "已完成 " + counts[g] + " / " + size;
+      sections[g].hidden = current!==-1 && g!==current;
+    }
+  });
+}
+["全部",...groups].forEach((name,i) => {
+  const btn = element("button",$("filters"),name);
+  tabs.push({btn,badge:element("span",btn)});
+  btn.onclick = () => {current=i-1;update();window.scrollTo(0,0)};
+});
+groups.forEach((name,g) => {
+  const section = element("section",$("list"));
+  sections.push(section);
+  counters.push(element("small",element("h2",section,name)));
+  for(const [id,,title,detail,links=[]] of tasks.filter(t => t[1]===g)){
+    const card = element("article",section);
+    const label = element("label",card); label.className = "check";
+    const box = element("input",label); box.type = "checkbox"; box.setAttribute("aria-label",title);
+    const panel = element("details",card);
+    element("span",element("summary",panel),title);
+    const body = element("div",panel); body.className = "body";
+    element("p",body,detail);
+    for(const [name,url] of links){
+      const a = element("a",body,name); a.href=url; a.target="_blank"; a.rel="noopener noreferrer";
+    }
+    const caption = element("label",body,"跟进备注");
+    const note = element("textarea",caption); note.rows=2; note.placeholder="记录对接人、凭证号或下一步";
+    controls[id] = {card,box,note};
+    box.onchange = () => {state[id].done=box.checked;save();update()};
+    note.oninput = () => {state[id].note=note.value;save()};
+  }
+});
+function report(){
+  const lines = [document.title,$("count").textContent + "（" + $("pct").textContent + "）"];
+  for(const done of [true,false]){
+    const rows = tasks.filter(([id]) => state[id].done===done);
+    lines.push("",(done ? "已完成" : "未完成") + "（" + rows.length + " 项）");
+    if(!rows.length) lines.push("无");
+    for(const [id,g,title] of rows){
+      lines.push("• [" + groups[g] + "] " + title);
+      if(state[id].note.trim()) lines.push("  备注：" + state[id].note.trim());
+    }
+  }
+  return lines.join("\n");
+}
+function closeSheet(){
+  $("manual").hidden=true;
+  for(const node of document.querySelectorAll("header,main,footer")) node.inert=false;
+  $("copy").focus();
+}
+$("copy").onclick = async () => {
+  const text = report();
+  try{await navigator.clipboard.writeText(text);message("完整汇报已复制，可粘贴到微信群。");return}catch{}
+  $("output").value=text; $("manual").hidden=false;
+  for(const node of document.querySelectorAll("header,main,footer")) node.inert=true;
+  $("output").focus(); $("output").select(); $("output").setSelectionRange(0,text.length);
+  try{if(document.execCommand("copy")){closeSheet();message("完整汇报已复制，可粘贴到微信群。")}}catch{}
+};
+$("closeSheet").onclick=closeSheet;
+$("manual").onkeydown = e => {
+  if(e.key==="Escape") closeSheet();
+  if(e.key==="Tab"){e.preventDefault();(document.activeElement===$("output") ? $("closeSheet") : $("output")).focus()}
+};
+$("reset").onclick = () => {
+  if(!confirm("重置全部 18 项的勾选记录？跟进备注会保留。")) return;
+  for(const [id] of tasks) state[id].done=false;
+  save();update();message("已重置全部勾选，备注已保留。");
+};
+window.addEventListener("storage",e => {
+  if(e.key!==key && e.key!==null) return;
+  try{state=readState();storageOK=true;update()}catch{storageOK=false}
+  message();
+});
+update();message();
+</script>
+</html>
